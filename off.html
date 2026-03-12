@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<title>ID Scan System</title>
+
+<style>
+
+body{
+margin:0;
+font-family:Arial;
+background:linear-gradient(135deg,#0f2027,#203a43,#2c5364);
+height:100vh;
+display:flex;
+align-items:center;
+justify-content:center;
+color:white;
+}
+
+.box{
+width:380px;
+padding:30px;
+background:rgba(0,0,0,0.8);
+border-radius:20px;
+text-align:center;
+box-shadow:0 20px 40px rgba(0,0,0,0.6);
+}
+
+input{
+width:90%;
+padding:10px;
+border-radius:10px;
+border:none;
+margin-top:10px;
+}
+
+button{
+margin-top:10px;
+padding:8px 16px;
+border:none;
+border-radius:10px;
+background:#00e5ff;
+cursor:pointer;
+font-weight:bold;
+}
+
+button:hover{
+background:#00bcd4;
+}
+
+.passInput{
+width:65%;
+padding:10px;
+border-radius:8px;
+border:none;
+}
+
+.eye{
+cursor:pointer;
+margin-left:6px;
+}
+
+progress{
+width:90%;
+height:12px;
+}
+
+#history{
+margin-top:10px;
+font-size:13px;
+text-align:left;
+max-height:80px;
+overflow:auto;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="box">
+
+<h2>ID Scan System</h2>
+
+<div id="time"></div>
+
+<input type="text" id="idInput" placeholder="Nhập ID">
+
+<br>
+
+<button onclick="scanID()">Scan</button>
+<button onclick="randomID()">ID Random</button>
+<button onclick="clearID()">Xóa</button>
+
+<p id="loading">🔎 Đang scan...</p>
+
+<progress id="progress" value="0" max="100"></progress>
+
+<p id="result"></p>
+
+<div>
+
+<input class="passInput" type="password" id="pass" readonly>
+<span class="eye" onclick="togglePass()">👁</span>
+
+<br>
+
+<button onclick="newPass()">Tạo MK</button>
+<button onclick="copyPass()">Copy MK</button>
+
+</div>
+
+<h4>Lịch sử scan</h4>
+
+<div id="history"></div>
+
+<button onclick="clearHistory()">Xóa lịch sử</button>
+
+</div>
+
+<script>
+
+let tries=0
+let banned=false
+let countdown=0
+
+function updateTime(){
+let now=new Date()
+document.getElementById("time").innerText=now.toLocaleTimeString()
+}
+setInterval(updateTime,1000)
+
+function randomPass(){
+let chars="abcdefghijklmnopqrstuvwxyz0123456789"
+let pass=""
+for(let i=0;i<10;i++){
+pass+=chars[Math.floor(Math.random()*chars.length)]
+}
+return pass
+}
+
+function randomID(){
+let id=Math.floor(Math.random()*1000000000)
+document.getElementById("idInput").value=id
+}
+
+function scanID(){
+
+if(banned){
+document.getElementById("result").innerText="🚫 Hệ thống khóa "+countdown+"s"
+return
+}
+
+let id=document.getElementById("idInput").value
+
+if(id===""){
+document.getElementById("result").innerText="Nhập ID trước"
+return
+}
+
+tries++
+
+if(tries>=5){
+
+banned=true
+countdown=15
+
+let timer=setInterval(()=>{
+
+countdown--
+
+document.getElementById("result").innerText="🚫 Bị khóa "+countdown+"s"
+
+if(countdown<=0){
+clearInterval(timer)
+banned=false
+tries=0
+document.getElementById("result").innerText="✔ Hệ thống mở khóa"
+}
+
+},1000)
+
+return
+}
+
+document.getElementById("loading").style.display="block"
+
+let progress=0
+
+let bar=setInterval(()=>{
+
+progress+=10
+document.getElementById("progress").value=progress
+
+if(progress>=100){
+
+clearInterval(bar)
+
+document.getElementById("loading").style.display="none"
+
+document.getElementById("result").innerText="✔ ID hợp lệ: "+id
+
+document.getElementById("pass").value=randomPass()
+
+let history=document.getElementById("history")
+
+history.innerHTML+="<div>"+id+"</div>"
+
+}
+
+},200)
+
+}
+
+function togglePass(){
+let p=document.getElementById("pass")
+p.type=p.type==="password"?"text":"password"
+}
+
+function newPass(){
+document.getElementById("pass").value=randomPass()
+}
+
+function copyPass(){
+let p=document.getElementById("pass")
+p.select()
+document.execCommand("copy")
+alert("Đã copy mật khẩu")
+}
+
+function clearID(){
+document.getElementById("idInput").value=""
+}
+
+function clearHistory(){
+document.getElementById("history").innerHTML=""
+}
+
+</script>
+
+</body>
+                                              </html>
